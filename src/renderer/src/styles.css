@@ -40,6 +40,20 @@
   --shadow: rgba(0, 0, 0, 0.24);
 }
 
+:root[data-theme='pink'] {
+  color-scheme: light;
+  --surface: #fdf2f6;
+  --surface-strong: #fff9fb;
+  --surface-muted: #f9e4ec;
+  --text: #3a2530;
+  --text-muted: #7d5f6c;
+  --border: #f1d4e0;
+  --accent: #c2557f;
+  --accent-strong: #a03f66;
+  --accent-soft: #fbe1eb;
+  --shadow: rgba(122, 52, 84, 0.1);
+}
+
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     color-scheme: dark;

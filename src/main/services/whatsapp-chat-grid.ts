@@ -168,6 +168,12 @@ html[data-bitwhat-theme="light"][data-bitwhat-panel="contacts"] [data-bitwhat-ch
   --bw-card-border: rgba(15, 23, 42, 0.1);
   --bw-card-accent: #0f766e;
 }
+
+html[data-bitwhat-tint="pink"][data-bitwhat-panel="contacts"] [data-bitwhat-chat-grid="true"] {
+  --bw-card-bg: rgba(194, 85, 127, 0.05);
+  --bw-card-border: rgba(194, 85, 127, 0.18);
+  --bw-card-accent: #c2557f;
+}
 `
 
 export function createWhatsAppChatGridScript(): string {

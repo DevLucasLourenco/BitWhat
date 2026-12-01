@@ -37,7 +37,7 @@ export interface WhatsAppHealth {
   checkedAt?: string | undefined
 }
 
-export type ThemePreference = 'system' | 'light' | 'dark'
+export type ThemePreference = 'system' | 'light' | 'dark' | 'pink'
 export type WhatsAppPanel = 'contacts' | 'chat'
 export type ChatFormat = 'standard' | 'mini'
 export type WhatsAppPanelMode = WhatsAppPanel | 'mini-chat' | 'image'

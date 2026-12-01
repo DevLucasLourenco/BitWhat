@@ -694,6 +694,46 @@ html[data-bitwhat-theme="light"] [role="textbox"] {
   color: var(--primary) !important;
 }
 
+/* Tema rosa pastel: parte do claro (data-bitwhat-theme="light") e troca os tons. */
+html[data-bitwhat-tint="pink"],
+html[data-bitwhat-tint="pink"] body {
+  background: #fbeef3 !important;
+}
+
+html[data-bitwhat-tint="pink"] {
+  --app-background: #fbeef3 !important;
+  --app-background-rgb: 251, 238, 243 !important;
+  --background-default: #fff7fa !important;
+  --background-default-active: #f9e1ea !important;
+  --background-default-hover: #fcebf1 !important;
+  --background-lighter: #fff7fa !important;
+  --panel-background: #fff7fa !important;
+  --panel-background-lighter: #fff7fa !important;
+  --conversation-panel-background: #fbe8ef !important;
+  --conversation-panel-background-rgb: 251, 232, 239 !important;
+  --intro-background: #fbeef3 !important;
+  --incoming-background: #ffffff !important;
+  --incoming-background-deeper: #fdf1f5 !important;
+  --compose-panel-background: #fbeef3 !important;
+  --compose-input-background: #ffffff !important;
+  --search-input-background: #fbe8ef !important;
+  --modal-background: #fff7fa !important;
+  --drawer-background: #fff7fa !important;
+  --drawer-section-background: #fff7fa !important;
+  --primary: #2e1d25 !important;
+  --primary-strong: #2e1d25 !important;
+  --primary-title: #2e1d25 !important;
+  --secondary: #7d6370 !important;
+  --secondary-stronger: #5a4350 !important;
+  --text-secondary: #7d6370 !important;
+  --icon: #8a6576 !important;
+  --icon-strong: #8a6576 !important;
+  --border-list: #f3dbe5 !important;
+  --border-panel: #f3dbe5 !important;
+  --teal: #c2557f !important;
+  --teal-hover: #a8456b !important;
+}
+
 /* Change only the background of messages sent from this account. */
 /* O WhatsApp passou a usar --WDS-systems-bubble-surface-outgoing, redefinida
    dentro da página; por isso o valor vai direto nas linhas de mensagem. */
@@ -720,6 +760,17 @@ html[data-bitwhat-panel="mini-chat"] [data-id] {
     --outgoing-background-deeper: #5b5b5b !important;
   }
 }
+
+html[data-bitwhat-tint="pink"][data-bitwhat-panel="chat"],
+html[data-bitwhat-tint="pink"][data-bitwhat-panel="mini-chat"],
+html[data-bitwhat-tint="pink"][data-bitwhat-panel="chat"] [data-id],
+html[data-bitwhat-tint="pink"][data-bitwhat-panel="mini-chat"] [data-id] {
+  --WDS-systems-bubble-surface-outgoing: #f8d3e1 !important;
+  --WDS-systems-bubble-surface-outgoing-RGB: 248, 211, 225 !important;
+  --outgoing-background: #f8d3e1 !important;
+  --outgoing-background-rgb: 248, 211, 225 !important;
+  --outgoing-background-deeper: #f2c2d4 !important;
+}
 `
 
 export function createApplyWhatsAppThemeScript(theme: ThemePreference): string {
@@ -729,7 +780,13 @@ export function createApplyWhatsAppThemeScript(theme: ThemePreference): string {
   const root = document.documentElement;
   const body = document.body;
 
-  if (requestedTheme === 'light') {
+  if (requestedTheme === 'pink') {
+    root.setAttribute('data-bitwhat-tint', 'pink');
+  } else {
+    root.removeAttribute('data-bitwhat-tint');
+  }
+
+  if (requestedTheme === 'light' || requestedTheme === 'pink') {
     root.setAttribute('data-bitwhat-theme', 'light');
     root.style.setProperty('color-scheme', 'light', 'important');
     body?.style?.setProperty('color-scheme', 'light', 'important');

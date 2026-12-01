@@ -164,7 +164,7 @@ export class SettingsStore {
       sanitized.chatFormat = rawChatFormat
     }
 
-    if (input.theme === 'system' || input.theme === 'light' || input.theme === 'dark') {
+    if (input.theme === 'system' || input.theme === 'light' || input.theme === 'dark' || input.theme === 'pink') {
       sanitized.theme = input.theme
     }
 

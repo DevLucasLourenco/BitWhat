@@ -6,6 +6,12 @@ const DARK_WINDOW_BACKGROUND = '#111827'
 const LIGHT_WINDOW_BACKGROUND = '#f7faf9'
 const DARK_WHATSAPP_BACKGROUND = '#111b21'
 const LIGHT_WHATSAPP_BACKGROUND = '#ffffff'
+const PINK_WINDOW_BACKGROUND = '#fdf2f6'
+const PINK_WHATSAPP_BACKGROUND = '#fff7fa'
+
+// O tema rosa é uma variante clara: o Chromium e o WhatsApp ficam em modo claro
+// e o BitWhat pinta os tons por cima.
+let currentTheme: ThemePreference = 'system'
 
 /**
  * Aplica o tema escolhido ao Chromium do Electron.
@@ -15,11 +21,13 @@ const LIGHT_WHATSAPP_BACKGROUND = '#ffffff'
  * WhatsApp em "Padrão do sistema", ele entra no modo escuro automaticamente.
  */
 export function applyNativeTheme(theme: ThemePreference): void {
-  if (nativeTheme.themeSource === theme) {
+  currentTheme = theme
+  const source = theme === 'pink' ? 'light' : theme
+  if (nativeTheme.themeSource === source) {
     return
   }
 
-  nativeTheme.themeSource = theme
+  nativeTheme.themeSource = source
   logger.info(`Tema nativo aplicado: ${theme}`)
 }
 
@@ -28,10 +36,16 @@ export function isDarkThemeActive(): boolean {
 }
 
 export function getWindowBackgroundColor(): string {
+  if (currentTheme === 'pink') {
+    return PINK_WINDOW_BACKGROUND
+  }
   return isDarkThemeActive() ? DARK_WINDOW_BACKGROUND : LIGHT_WINDOW_BACKGROUND
 }
 
 export function getWhatsAppBackgroundColor(): string {
+  if (currentTheme === 'pink') {
+    return PINK_WHATSAPP_BACKGROUND
+  }
   return isDarkThemeActive() ? DARK_WHATSAPP_BACKGROUND : LIGHT_WHATSAPP_BACKGROUND
 }
 

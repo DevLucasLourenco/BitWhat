@@ -3,6 +3,7 @@ import {
   DownloadCloud,
   EyeOff,
   FolderOpen,
+  Heart,
   Keyboard,
   Lightbulb,
   Loader2,
@@ -44,7 +45,8 @@ const DEFAULT_STATUS: WhatsAppStatus = {
 const themeOptions: Array<{ value: ThemePreference; label: string; icon: JSX.Element }> = [
   { value: 'system', label: 'Sistema', icon: <Monitor size={13} /> },
   { value: 'light', label: 'Claro', icon: <Sun size={13} /> },
-  { value: 'dark', label: 'Escuro', icon: <Moon size={13} /> }
+  { value: 'dark', label: 'Escuro', icon: <Moon size={13} /> },
+  { value: 'pink', label: 'Rosa', icon: <Heart size={13} /> }
 ]
 
 const chatFormatOptions: Array<{ value: ChatFormat; label: string }> = [
