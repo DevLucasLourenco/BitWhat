@@ -56,6 +56,7 @@ import {
   createWhatsAppQuickSwitchScript,
   KEY_REQUEST_PREFIX,
   RECENTS_PREFIX,
+  NOTIFICATION_CLICK_MESSAGE,
   SHORTCUTS_PREFIX,
   WHATSAPP_QUICK_SWITCH_CSS
 } from './whatsapp-quick-switch'
@@ -157,6 +158,7 @@ export class WindowManager {
   private saveBoundsTimer?: NodeJS.Timeout | undefined
   private panelCssKey?: string | undefined
   private themeCssKey?: string | undefined
+  private notificationChatPending = false
   private loginCssKey?: string | undefined
   private chatGridCssKey?: string | undefined
   private downloadPromoCssKey?: string | undefined
@@ -227,6 +229,9 @@ export class WindowManager {
   private applyLockState(state: LockState): void {
     const changed = this.locked !== state.locked
     this.locked = state.locked
+    if (changed && !state.locked && this.notificationChatPending) {
+      void this.openNotificationChat()
+    }
     const view = this.whatsappView
     if (changed && this.mainWindow && view) {
       if (state.locked) {
@@ -435,6 +440,43 @@ export class WindowManager {
       await webContents.executeJavaScript(`window.__bitWhatQuickSwitch?.openName(${JSON.stringify(name)})`, true)
     } catch (error) {
       logger.warn('Falha ao abrir conversa não lida', error)
+    }
+  }
+
+  // Clique numa notificação do WhatsApp (ver whatsapp-preload.ts): mostra o
+  // BitWhat e abre a conversa. Bloqueado, a conversa abre depois da senha.
+  // O nome fica só na página e em memória; nunca vai para o log.
+  private async openFromNotification(): Promise<void> {
+    const webContents = this.whatsappView?.webContents
+    if (!webContents || webContents.isDestroyed()) {
+      return
+    }
+    logger.info('Notificação clicada')
+    this.show()
+    if (this.locked) {
+      this.notificationChatPending = true
+      return
+    }
+    await this.openNotificationChat()
+  }
+
+  private async openNotificationChat(): Promise<void> {
+    this.notificationChatPending = false
+    const webContents = this.whatsappView?.webContents
+    if (!webContents || webContents.isDestroyed()) {
+      return
+    }
+    try {
+      await webContents.executeJavaScript(
+        `(() => {
+          const name = window.__bitWhatNotificationTarget;
+          window.__bitWhatNotificationTarget = null;
+          return name ? window.__bitWhatQuickSwitch?.openName(name) : false;
+        })()`,
+        true
+      )
+    } catch (error) {
+      logger.warn('Falha ao abrir a conversa da notificação', error)
     }
   }
 
@@ -861,6 +903,10 @@ export class WindowManager {
       }
       if (message === SHORTCUTS_PREFIX) {
         this.showShortcuts()
+        return
+      }
+      if (message === NOTIFICATION_CLICK_MESSAGE) {
+        void this.openFromNotification()
         return
       }
       if (message.startsWith(KEY_REQUEST_PREFIX)) {

@@ -17,6 +17,8 @@ export interface QuickSwitchOptions {
 export const RECENTS_PREFIX = '__BITWHAT_RECENTS__:'
 export const KEY_REQUEST_PREFIX = '__BITWHAT_KEY__:'
 export const SHORTCUTS_PREFIX = '__BITWHAT_SHORTCUTS__'
+// Enviada pelo preload do WhatsApp ao clicar numa notificação.
+export const NOTIFICATION_CLICK_MESSAGE = '__BITWHAT_NOTIFICATION_CLICK__'
 const PANEL_PREFIX = '__BITWHAT_PANEL__:'
 
 export const WHATSAPP_QUICK_SWITCH_CSS = `
