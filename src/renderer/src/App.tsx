@@ -26,6 +26,7 @@ import {
   ChatFormat,
   DEFAULT_PREFERENCES,
   LockState,
+  NotificationPreview,
   RecentChat,
   ThemePreference,
   UpdateCheckResult,
@@ -48,6 +49,18 @@ const themeOptions: Array<{ value: ThemePreference; label: string; icon: JSX.Ele
   { value: 'dark', label: 'Escuro', icon: <Moon size={13} /> },
   { value: 'pink', label: 'Rosa', icon: <Heart size={13} /> }
 ]
+
+const notificationPreviewOptions: Array<{ value: NotificationPreview; label: string }> = [
+  { value: 'full', label: 'Completa' },
+  { value: 'sender', label: 'Só quem' },
+  { value: 'hidden', label: 'Anônima' }
+]
+
+const notificationPreviewHints: Record<NotificationPreview, string> = {
+  full: 'Mostra quem enviou, a foto e o texto da mensagem.',
+  sender: 'Mostra quem enviou (ou o grupo) e a foto, com o texto "Nova mensagem".',
+  hidden: 'Mostra só "Nova mensagem", sem nome nem foto.'
+}
 
 const chatFormatOptions: Array<{ value: ChatFormat; label: string }> = [
   { value: 'standard', label: 'Padrão' },
@@ -533,6 +546,15 @@ export function App(): JSX.Element {
                     />
                   </div>
                   <p className="settings-hint">O contador de não lidas do balão continua funcionando.</p>
+                  <div className="settings-row wide-label">
+                    <span className="settings-label">Conteúdo</span>
+                    <SegmentedControl
+                      value={preferences.notificationPreview}
+                      options={notificationPreviewOptions}
+                      onChange={(notificationPreview) => void setPreferences({ notificationPreview })}
+                    />
+                  </div>
+                  <p className="settings-hint">{notificationPreviewHints[preferences.notificationPreview]}</p>
                 </>
               )}
 

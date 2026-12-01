@@ -16,6 +16,7 @@ import {
   LockPrivacy,
   LockState,
   resolveWhatsAppPanelMode,
+  NotificationPreview,
   ThemePreference,
   WHATSAPP_PARTITION,
   WHATSAPP_BROWSER_USER_AGENT,
@@ -250,12 +251,14 @@ export class WindowManager {
   }
 
   // Lido pelo preload do WhatsApp ao criar notificações (ver whatsapp-preload.ts).
+  // Bloqueado com "Ocultar", a notificação fica anônima qualquer que seja a preferência.
   private async applyWhatsAppNotificationMode(): Promise<void> {
     const webContents = this.whatsappView?.webContents
     if (!webContents || webContents.isDestroyed()) {
       return
     }
-    const mode = this.getLockPrivacy() === 'hide' ? 'hide' : 'normal'
+    const mode: NotificationPreview =
+      this.getLockPrivacy() === 'hide' ? 'hidden' : this.settingsStore.getPreferences().notificationPreview
     try {
       await webContents.executeJavaScript(`window.__bitWhatNotificationMode = ${JSON.stringify(mode)}`, true)
     } catch (error) {

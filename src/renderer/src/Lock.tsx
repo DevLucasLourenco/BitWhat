@@ -23,7 +23,7 @@ const privacyOptions: Array<{ value: LockPrivacy; label: string }> = [
 const privacyHints: Record<LockPrivacy, string> = {
   hide: 'Bloqueado, as notificações dizem só "Nova mensagem" e o balão não mostra nomes.',
   silence: 'Bloqueado, sem notificações e sem o balão flutuante.',
-  keep: 'Bloqueado, notificações e balão continuam com nomes e mensagens.'
+  keep: 'Bloqueado, notificações e balão continuam como em Notificações.'
 }
 
 const FORGOT_CONFIRM =

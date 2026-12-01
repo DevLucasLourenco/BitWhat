@@ -46,6 +46,9 @@ export type WhatsAppPanelMode = WhatsAppPanel | 'mini-chat' | 'image'
 // 'hide' mostra notificações sem nome nem texto e o balão sem nomes;
 // 'silence' não mostra notificações nem o balão; 'keep' não muda nada.
 export type LockPrivacy = 'hide' | 'silence' | 'keep'
+// O que as notificações do WhatsApp mostram: tudo; só quem enviou (nome e
+// foto, texto vira "Nova mensagem"); ou nada (anônima).
+export type NotificationPreview = 'full' | 'sender' | 'hidden'
 
 export const LOCK_IDLE_MINUTES = [1, 5, 10, 15, 30, 60] as const
 export const MIN_LOCK_PASSWORD_LENGTH = 4
@@ -67,6 +70,7 @@ export interface AppPreferences {
   chatFormat: ChatFormat
   theme: ThemePreference
   muteNotifications: boolean
+  notificationPreview: NotificationPreview
   floatingBubble: boolean
   // Ctrl+Tab e barra de conversas recentes no modo conversa.
   recentChats: boolean
@@ -92,6 +96,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   chatFormat: 'standard',
   theme: 'dark',
   muteNotifications: false,
+  notificationPreview: 'full',
   floatingBubble: false,
   recentChats: true,
   typeToSearch: true,

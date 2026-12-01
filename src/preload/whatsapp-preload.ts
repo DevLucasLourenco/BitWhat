@@ -3,9 +3,11 @@ import { contextBridge } from 'electron'
 // Preload exclusivo do BrowserView do WhatsApp Web.
 //
 // Roda antes dos scripts do WhatsApp e não expõe nenhuma API para a página.
-// 1) Notificações com o BitWhat bloqueado (senha do BitWhat, opção "Ocultar
-//    conteúdo"): sem nome, texto nem foto. O processo principal liga o modo
-//    em `window.__bitWhatNotificationMode`.
+// 1) Conteúdo das notificações (Configurações › Notificações, e o bloqueio
+//    por senha com "Ocultar"). O processo principal define o modo em
+//    `window.__bitWhatNotificationMode`: 'full' (como o WhatsApp manda),
+//    'sender' (nome e foto de quem enviou, texto "Nova mensagem") ou
+//    'hidden' (sem nome, texto nem foto).
 // 2) Fazer o WhatsApp Web seguir o tema do sistema (chave
 // `system-theme-mode`), que o BitWhat controla via `nativeTheme.themeSource`.
 // Assim o tema escolhido no BitWhat (padrão: escuro) é aplicado automaticamente,
@@ -31,13 +33,18 @@ try {
         ServiceWorkerRegistration?: typeof ServiceWorkerRegistration
       }
       const mask = (title: string, options?: NotificationOptions): [string, NotificationOptions | undefined] => {
-        if (w.__bitWhatNotificationMode !== 'hide') {
+        const mode = w.__bitWhatNotificationMode
+        if (mode !== 'sender' && mode !== 'hidden') {
           return [title, options]
         }
         const masked: NotificationOptions = { ...(options ?? {}), body: 'Nova mensagem' }
+        // A imagem grande pode ser a prévia de uma foto recebida.
+        delete (masked as { image?: string }).image
+        if (mode === 'sender') {
+          return [title, masked]
+        }
         delete masked.icon
         delete masked.badge
-        delete (masked as { image?: string }).image
         return ['BitWhat', masked]
       }
 

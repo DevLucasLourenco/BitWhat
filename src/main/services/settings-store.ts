@@ -194,6 +194,14 @@ export class SettingsStore {
       sanitized.lockIdleMinutes = input.lockIdleMinutes
     }
 
+    if (
+      input.notificationPreview === 'full' ||
+      input.notificationPreview === 'sender' ||
+      input.notificationPreview === 'hidden'
+    ) {
+      sanitized.notificationPreview = input.notificationPreview
+    }
+
     if (input.lockPrivacy === 'hide' || input.lockPrivacy === 'silence' || input.lockPrivacy === 'keep') {
       sanitized.lockPrivacy = input.lockPrivacy
     }
