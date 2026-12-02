@@ -452,12 +452,31 @@ export class WindowManager {
       return
     }
     logger.info('Notificação clicada')
-    this.show()
+    this.bringToFront()
     if (this.locked) {
       this.notificationChatPending = true
       return
     }
     await this.openNotificationChat()
+  }
+
+  // Vindo de uma notificação, o Windows costuma negar o foco a um app em
+  // segundo plano e a janela surge atrás das outras. Ficar "sempre no topo"
+  // por um instante a coloca na frente.
+  private bringToFront(): void {
+    const window = this.mainWindow
+    if (!window || window.isDestroyed()) {
+      return
+    }
+    this.show()
+    if (!window.isAlwaysOnTop()) {
+      window.setAlwaysOnTop(true)
+      window.setAlwaysOnTop(false)
+    }
+    window.focus()
+    if (!this.locked) {
+      this.whatsappView?.webContents.focus()
+    }
   }
 
   private async openNotificationChat(): Promise<void> {

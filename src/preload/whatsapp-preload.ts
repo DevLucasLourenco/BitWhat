@@ -59,8 +59,8 @@ try {
         return
       }
 
-      // Clique em qualquer notificação: o BitWhat aparece. Nas de mensagem
-      // (target = nome da conversa), também abre a conversa.
+      // Clique em qualquer notificação: o BitWhat aparece e abre a conversa
+      // cujo nome é o título original (sem conversa com esse nome, nada muda).
       const watchClick = (notification: Notification, target: string | null): void => {
         notification.addEventListener('click', () => {
           w.__bitWhatNotificationTarget = target
@@ -68,11 +68,25 @@ try {
         })
       }
 
+      // Sem a tag no aviso do Windows: com ela, uma mensagem nova da mesma
+      // conversa fechava o aviso anterior por dentro e o clique se perdia.
+      const withoutTag = (options?: NotificationOptions): NotificationOptions | undefined => {
+        if (!options?.tag) {
+          return options
+        }
+        const copy = { ...options }
+        delete copy.tag
+        return copy
+      }
+
       class BitWhatNotification extends Native {
         constructor(title: string, options?: NotificationOptions) {
           const [maskedTitle, maskedOptions] = mask(title, options)
-          super(maskedTitle, maskedOptions)
-          watchClick(this, null)
+          super(maskedTitle, withoutTag(maskedOptions))
+          if (options?.tag) {
+            Object.defineProperty(this, 'tag', { value: options.tag })
+          }
+          watchClick(this, title)
         }
       }
       Object.defineProperty(BitWhatNotification, 'name', { value: 'Notification' })
