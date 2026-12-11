@@ -13,10 +13,6 @@ import { WindowManager } from './services/window-manager'
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
-if (app.isPackaged) {
-  app.commandLine.appendSwitch('js-flags', '--expose-gc')
-}
-
 if (!gotSingleInstanceLock) {
   app.quit()
 } else {

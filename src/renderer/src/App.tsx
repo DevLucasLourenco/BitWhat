@@ -102,8 +102,11 @@ const shortcutGroups: Array<{ title: string; items: Array<{ keys: string[]; labe
   {
     title: 'Conversa',
     items: [
-      { keys: ['Esc'], label: 'Fechar menu ou painel aberto; sem nada aberto, voltar à lista' },
-      { keys: ['Ctrl', 'Tab'], label: 'Ir para a conversa anterior' }
+      { keys: ['Esc'], label: 'Desmarcar a mensagem, fechar menu ou painel; sem nada aberto, voltar à lista' },
+      { keys: ['Ctrl', 'Tab'], label: 'Ir para a conversa anterior' },
+      { keys: ['Alt', '↑', '↓'], label: 'Escolher uma mensagem (também Alt+← e Alt+→)' },
+      { keys: ['Alt', 'Q'], label: 'Responder à mensagem escolhida' },
+      { keys: ['Alt', 'F'], label: 'Ir à mensagem citada na sua última resposta' }
     ]
   },
   {
@@ -711,7 +714,15 @@ export function App(): JSX.Element {
       {/* Fica atrás da view do WhatsApp: só aparece se ela parar de pintar
           (ex.: processo do WhatsApp caiu), em vez de uma tela azul vazia. */}
       <section className="view-placeholder" aria-live="polite">
-        {statusTone === 'error' ? <TriangleAlert size={22} /> : <Loader2 size={22} className="spin" />}
+        {/* Só gira carregando: esta área fica sempre por baixo do WhatsApp, e uma
+            animação infinita aqui fazia a placa de vídeo redesenhar o tempo todo. */}
+        {statusTone === 'error' ? (
+          <TriangleAlert size={22} />
+        ) : statusTone === 'loading' ? (
+          <Loader2 size={22} className="spin" />
+        ) : (
+          <MessageCircle size={22} />
+        )}
         <strong>{statusTone === 'ready' ? 'WhatsApp' : status.label}</strong>
         <span>
           {statusTone === 'ready'

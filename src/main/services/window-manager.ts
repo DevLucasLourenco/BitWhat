@@ -60,6 +60,7 @@ import {
   SHORTCUTS_PREFIX,
   WHATSAPP_QUICK_SWITCH_CSS
 } from './whatsapp-quick-switch'
+import { createWhatsAppMessageNavScript, WHATSAPP_MESSAGE_NAV_CSS } from './whatsapp-message-nav'
 
 const MIN_WIDTH = 360
 const MIN_HEIGHT = 560
@@ -98,7 +99,6 @@ const SHORTCUT_TOGGLE_WINDOW = 'CommandOrControl+Shift+W'
 const SHORTCUT_RELOAD_WHATSAPP = 'CommandOrControl+Shift+R'
 const MAX_RELOAD_ATTEMPTS = 3
 const LOAD_TIMEOUT_MS = 25_000
-const GC_INTERVAL_MS = 30 * 60 * 1000
 
 const rafScheduler: (cb: () => void) => number =
   typeof globalThis.requestAnimationFrame === 'function'
@@ -159,6 +159,7 @@ export class WindowManager {
   private panelCssKey?: string | undefined
   private themeCssKey?: string | undefined
   private notificationChatPending = false
+  private backgroundThrottling?: boolean
   private loginCssKey?: string | undefined
   private chatGridCssKey?: string | undefined
   private downloadPromoCssKey?: string | undefined
@@ -174,7 +175,6 @@ export class WindowManager {
   private reloadAttempts = 0
   private loadTimeoutTimer?: NodeJS.Timeout | undefined
   private resizeRafId?: number | undefined
-  private gcInterval?: NodeJS.Timeout | undefined
   private disposeThemeListener?: (() => void) | undefined
   private stateProbeTimer?: NodeJS.Timeout | undefined
   private crashTimes: number[] = []
@@ -315,7 +315,6 @@ export class WindowManager {
     })
 
     this.registerGlobalShortcuts()
-    this.startPeriodicGc()
 
     logger.info('Janela principal criada')
   }
@@ -367,8 +366,10 @@ export class WindowManager {
       return
     }
 
-    this.mainWindow.hide()
+    // Antes de esconder: com a economia desligada no momento em que a janela
+    // some, o Chromium mantém a página "visível" e nada é economizado.
     this.setBackgroundThrottling(true)
+    this.mainWindow.hide()
   }
 
   toggle(): void {
@@ -647,7 +648,6 @@ export class WindowManager {
 
   quit(): void {
     this.unregisterGlobalShortcuts()
-    this.stopPeriodicGc()
     this.clearLoadTimeout()
     this.isQuitting = true
     app.quit()
@@ -721,8 +721,15 @@ export class WindowManager {
       this.scheduleBoundsSave()
     })
 
+    // Sem foco, a economia do Chromium fica armada: se a janela for
+    // minimizada ou coberta por outra, o WhatsApp passa a rodar em ritmo
+    // reduzido (como uma aba em segundo plano). Visível, nada muda.
     this.mainWindow.on('blur', () => {
       this.lastBlurAt = Date.now()
+      this.setBackgroundThrottling(true)
+    })
+    this.mainWindow.on('focus', () => {
+      this.setBackgroundThrottling(false)
     })
 
     this.mainWindow.on('closed', () => {
@@ -730,7 +737,6 @@ export class WindowManager {
         rafCanceler(this.resizeRafId)
         this.resizeRafId = undefined
       }
-      this.stopPeriodicGc()
       this.healthMonitor.dispose()
       if (this.stateProbeTimer) {
         clearInterval(this.stateProbeTimer)
@@ -1274,13 +1280,14 @@ export class WindowManager {
 
     try {
       if (!this.quickSwitchCssKey) {
-        this.quickSwitchCssKey = await webContents.insertCSS(WHATSAPP_QUICK_SWITCH_CSS)
+        this.quickSwitchCssKey = await webContents.insertCSS(WHATSAPP_QUICK_SWITCH_CSS + WHATSAPP_MESSAGE_NAV_CSS)
       }
 
       await webContents.executeJavaScript(
         createWhatsAppQuickSwitchScript({ recentChats: preferences.recentChats, typeToSearch: preferences.typeToSearch }),
         true
       )
+      await webContents.executeJavaScript(createWhatsAppMessageNavScript(), true)
     } catch (error) {
       logger.warn('Falha ao aplicar a troca rápida de conversas', error)
     }
@@ -1670,7 +1677,10 @@ export class WindowManager {
     try {
       this.whatsappView?.webContents.setBackgroundThrottling(enabled)
       this.mainWindow?.webContents.setBackgroundThrottling(enabled)
-      logger.info(`Background throttling ${enabled ? 'ativado' : 'desativado'}`)
+      if (this.backgroundThrottling !== enabled) {
+        this.backgroundThrottling = enabled
+        logger.diagnostic(`Background throttling ${enabled ? 'ativado' : 'desativado'}`)
+      }
     } catch (error) {
       logger.warn('Falha ao ajustar background throttling', error)
     }
@@ -1701,37 +1711,5 @@ export class WindowManager {
     globalShortcut.unregister(SHORTCUT_RELOAD_WHATSAPP)
     globalShortcut.unregisterAll()
     logger.info('Atalhos globais removidos')
-  }
-
-  private startPeriodicGc(): void {
-    if (!app.isPackaged) {
-      return
-    }
-
-    this.gcInterval = setInterval(() => {
-      this.runGarbageCollection()
-    }, GC_INTERVAL_MS)
-  }
-
-  private stopPeriodicGc(): void {
-    if (this.gcInterval) {
-      clearInterval(this.gcInterval)
-      this.gcInterval = undefined
-    }
-  }
-
-  private runGarbageCollection(): void {
-    const gc = (global as { gc?: () => void }).gc
-    if (typeof gc !== 'function') {
-      logger.warn('global.gc não exposto — flag --expose-gc pode não ter surtido efeito')
-      return
-    }
-
-    try {
-      gc()
-      logger.info('GC executado')
-    } catch (error) {
-      logger.warn('Falha ao executar GC', error)
-    }
   }
 }

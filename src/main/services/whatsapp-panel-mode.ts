@@ -2475,6 +2475,10 @@ export function createEnableWhatsAppPanelScript(panel: WhatsAppPanelMode): strin
     if (isOverlayOpen()) {
       return;
     }
+    // Mensagem escolhida com Alt+setas: o Esc só a desmarca (navegação de mensagens).
+    if (document.querySelector('[data-bitwhat-msg-selected="true"]')) {
+      return;
+    }
 
     event.preventDefault();
     event.stopImmediatePropagation();
