@@ -106,7 +106,7 @@ const shortcutGroups: Array<{ title: string; items: Array<{ keys: string[]; labe
       { keys: ['Ctrl', 'Tab'], label: 'Ir para a conversa anterior' },
       { keys: ['Alt', '↑', '↓'], label: 'Escolher uma mensagem (também Alt+← e Alt+→)' },
       { keys: ['Alt', 'Q'], label: 'Responder à mensagem escolhida' },
-      { keys: ['Alt', 'F'], label: 'Ir à mensagem citada na sua última resposta' }
+      { keys: ['Alt', 'F'], label: 'Ir à mensagem citada (na escolhida ou na sua última resposta)' }
     ]
   },
   {

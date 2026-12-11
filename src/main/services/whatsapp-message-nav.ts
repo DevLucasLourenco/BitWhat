@@ -5,8 +5,8 @@
 //   contorno). Passar da última desmarca.
 // - Alt+Q responde à mensagem escolhida (menu "Responder" do próprio WhatsApp)
 //   e devolve o foco ao campo de digitação.
-// - Alt+F: se a última mensagem enviada por você for uma resposta, rola até a
-//   mensagem citada (o mesmo que clicar na citação).
+// - Alt+F: rola até a mensagem citada (o mesmo que clicar na citação) — a da
+//   mensagem escolhida, se ela for uma resposta; senão, a da sua última enviada.
 // Nada aqui lê ou guarda o texto das mensagens: só estrutura e o id do WhatsApp.
 
 export const WHATSAPP_MESSAGE_NAV_CSS = `
@@ -187,16 +187,22 @@ export function createWhatsAppMessageNavScript(): string {
     focusComposer();
   };
 
+  // A mensagem escolhida tem prioridade: se ela for uma resposta, vai à citada.
+  // Sem escolhida (ou se ela não for resposta), usa a sua última mensagem enviada.
   const jumpToQuoted = () => {
-    const list = messages();
-    let last = null;
-    for (let index = list.length - 1; index >= 0; index -= 1) {
-      if (isOutgoing(list[index])) {
-        last = list[index];
-        break;
+    const chosen = selectedId && byId(selectedId);
+    let quoted = chosen && chosen.querySelector('[data-testid="quoted-message"]');
+    if (!quoted) {
+      const list = messages();
+      let last = null;
+      for (let index = list.length - 1; index >= 0; index -= 1) {
+        if (isOutgoing(list[index])) {
+          last = list[index];
+          break;
+        }
       }
+      quoted = last && last.querySelector('[data-testid="quoted-message"]');
     }
-    const quoted = last && last.querySelector('[data-testid="quoted-message"]');
     if (!quoted) {
       return;
     }
