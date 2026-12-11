@@ -7,6 +7,7 @@
 //   e devolve o foco ao campo de digitação.
 // - Alt+F: rola até a mensagem citada (o mesmo que clicar na citação) — a da
 //   mensagem escolhida, se ela for uma resposta; senão, a da sua última enviada.
+//   A citada passa a ser a mensagem escolhida.
 // Nada aqui lê ou guarda o texto das mensagens: só estrutura e o id do WhatsApp.
 
 export const WHATSAPP_MESSAGE_NAV_CSS = `
@@ -189,7 +190,7 @@ export function createWhatsAppMessageNavScript(): string {
 
   // A mensagem escolhida tem prioridade: se ela for uma resposta, vai à citada.
   // Sem escolhida (ou se ela não for resposta), usa a sua última mensagem enviada.
-  const jumpToQuoted = () => {
+  const jumpToQuoted = async () => {
     const chosen = selectedId && byId(selectedId);
     let quoted = chosen && chosen.querySelector('[data-testid="quoted-message"]');
     if (!quoted) {
@@ -207,9 +208,37 @@ export function createWhatsAppMessageNavScript(): string {
       return;
     }
     const target = quoted.querySelector('[role="button"]') || quoted.closest('[role="button"]') || quoted;
+    const source = quoted.closest('[data-id]');
     select(null);
     target.click();
-    setTimeout(focusComposer, 300);
+    // O WhatsApp rola até a citada e põe o foco nela: ela vira a mensagem
+    // escolhida, e o Alt+setas parte dali. Reserva: a do centro da tela.
+    const focused = () => {
+      const active = document.activeElement;
+      const message = active instanceof Element ? active.closest('[data-id]') : null;
+      return message && message !== source && scroller()?.contains(message) ? message : null;
+    };
+    const found = await waitFor(focused, 2500);
+    const area = scroller();
+    let landed = found;
+    if (!landed && area) {
+      const box = area.getBoundingClientRect();
+      const middle = (box.top + box.bottom) / 2;
+      let best = Infinity;
+      for (const message of messages()) {
+        const rect = message.getBoundingClientRect();
+        const distance = Math.abs((rect.top + rect.bottom) / 2 - middle);
+        if (rect.bottom > box.top && rect.top < box.bottom && distance < best) {
+          best = distance;
+          landed = message;
+        }
+      }
+    }
+    if (landed) {
+      selectedId = landed.getAttribute('data-id');
+      paint();
+    }
+    focusComposer();
   };
 
   const onKeyDown = (event) => {
@@ -245,7 +274,10 @@ export function createWhatsAppMessageNavScript(): string {
     if (event.code === 'KeyF' || key === 'f') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      jumpToQuoted();
+      busy = true;
+      void jumpToQuoted().finally(() => {
+        busy = false;
+      });
     }
   };
 
