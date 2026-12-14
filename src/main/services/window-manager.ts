@@ -61,6 +61,7 @@ import {
   WHATSAPP_QUICK_SWITCH_CSS
 } from './whatsapp-quick-switch'
 import { createWhatsAppMessageNavScript, WHATSAPP_MESSAGE_NAV_CSS } from './whatsapp-message-nav'
+import { createWhatsAppMenuFitScript } from './whatsapp-menu-fit'
 
 const MIN_WIDTH = 360
 const MIN_HEIGHT = 560
@@ -1362,6 +1363,7 @@ export class WindowManager {
         true
       )
       await webContents.executeJavaScript(createWhatsAppMessageNavScript(), true)
+      await webContents.executeJavaScript(createWhatsAppMenuFitScript(), true)
     } catch (error) {
       logger.warn('Falha ao aplicar a troca rápida de conversas', error)
     }
