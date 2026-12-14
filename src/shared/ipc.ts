@@ -21,6 +21,7 @@ export const IPC = {
   showShortcuts: 'app:show-shortcuts',
   recentsChanged: 'whatsapp:recents-changed',
   openRecent: 'whatsapp:open-recent',
+  focusWhatsapp: 'whatsapp:focus',
   // Senha do BitWhat.
   getLockState: 'lock:get-state',
   lockChanged: 'lock:changed',

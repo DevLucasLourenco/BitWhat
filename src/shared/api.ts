@@ -36,6 +36,8 @@ export interface BitWhatApi {
   onShowShortcuts: (callback: () => void) => () => void
   onRecentsChanged: (callback: (recents: RecentChat[]) => void) => () => void
   openRecent: (index: number) => void
+  // Tab na barra do app: leva o foco ao WhatsApp.
+  focusWhatsApp: () => void
   getLockState: () => Promise<LockState>
   onLockChanged: (callback: (state: LockState) => void) => () => void
   lockNow: () => Promise<void>

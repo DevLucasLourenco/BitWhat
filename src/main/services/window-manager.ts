@@ -603,6 +603,66 @@ export class WindowManager {
     await this.applyWhatsAppQuickSwitch(preferences)
   }
 
+  // Tab alterna o foco entre a barra do app e o WhatsApp. Na barra, o foco vai
+  // para o botão de Configurações.
+  private async focusHeaderArea(): Promise<void> {
+    const webContents = this.mainWindow?.webContents
+    if (!webContents || webContents.isDestroyed()) {
+      return
+    }
+    webContents.focus()
+    try {
+      await webContents.executeJavaScript(
+        `(() => { const button = document.querySelector('.toolbar button[aria-label^="Configurações"]'); if (button) button.focus(); })()`,
+        true
+      )
+    } catch (error) {
+      logger.warn('Falha ao levar o foco para a barra do app', error)
+    }
+  }
+
+  // No WhatsApp: na grade, o foco fica pronto para as setas (sai da busca ou de
+  // outro campo); numa conversa, vai para o campo de digitação. Menus e
+  // diálogos abertos do WhatsApp ficam como estão.
+  async focusWhatsAppArea(): Promise<void> {
+    const webContents = this.whatsappView?.webContents
+    if (this.locked || !webContents || webContents.isDestroyed()) {
+      return
+    }
+    webContents.focus()
+    try {
+      await webContents.executeJavaScript(
+        `(() => {
+          const visible = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0; };
+          if (Array.from(document.querySelectorAll('[role="menu"], [role="dialog"], [aria-modal="true"]')).some(visible)) return;
+          const panel = document.documentElement.getAttribute('data-bitwhat-panel');
+          const active = document.activeElement;
+          if (panel === 'contacts') {
+            if (active instanceof Element && active.closest('#pane-side [role="row"]')) return;
+            if (active instanceof HTMLElement && active !== document.body) active.blur();
+            return;
+          }
+          if (panel === 'chat' || panel === 'mini-chat') {
+            const box = document.querySelector('#main footer [contenteditable="true"]');
+            if (!(box instanceof HTMLElement) || active === box) return;
+            box.focus({ preventScroll: true });
+            const selection = window.getSelection();
+            if (selection) {
+              const range = document.createRange();
+              range.selectNodeContents(box);
+              range.collapse(false);
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          }
+        })()`,
+        true
+      )
+    } catch (error) {
+      logger.warn('Falha ao levar o foco para o WhatsApp', error)
+    }
+  }
+
   showShortcuts(): void {
     this.mainWindow?.webContents.send(IPC.showShortcuts)
   }
@@ -912,6 +972,20 @@ export class WindowManager {
       ) {
         event.preventDefault()
         this.appLock.lock('Ctrl+L')
+        return
+      }
+      // Tab: foco para a barra do app (o Tab de lá devolve ao WhatsApp).
+      if (
+        input.type === 'keyDown' &&
+        input.key === 'Tab' &&
+        !input.control &&
+        !input.shift &&
+        !input.alt &&
+        !input.meta &&
+        !this.locked
+      ) {
+        event.preventDefault()
+        void this.focusHeaderArea()
         return
       }
       // Ctrl+/ ou F1: lista de atalhos no topo do app.

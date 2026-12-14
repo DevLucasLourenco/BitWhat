@@ -52,6 +52,9 @@ export function registerIpc({ windowManager, sessionManager, settingsStore, appL
     }
   })
 
+  ipcMain.on(IPC.focusWhatsapp, () => {
+    void windowManager.focusWhatsAppArea()
+  })
   ipcMain.handle(IPC.showWhatsapp, () => windowManager.show())
   ipcMain.handle(IPC.hideWindow, () => windowManager.hide())
   ipcMain.handle(IPC.reloadWhatsapp, () => windowManager.reloadWhatsApp())

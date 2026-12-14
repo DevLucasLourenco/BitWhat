@@ -87,6 +87,7 @@ const shortcutGroups: Array<{ title: string; items: Array<{ keys: string[]; labe
       { keys: ['Ctrl', 'Shift', 'W'], label: 'Mostrar ou ocultar o BitWhat (de qualquer lugar)' },
       { keys: ['Ctrl', 'Shift', 'R'], label: 'Recarregar o WhatsApp (também F5 ou Ctrl+R)' },
       { keys: ['Ctrl', '/'], label: 'Esta lista de atalhos (também F1)' },
+      { keys: ['Tab'], label: 'Alternar o foco entre a barra do app e o WhatsApp' },
       { keys: ['Ctrl', 'L'], label: 'Bloquear o BitWhat (com senha criada em Segurança)' }
     ]
   },
@@ -222,6 +223,16 @@ export function App(): JSX.Element {
         event.preventDefault()
         void window.bitWhat.lockNow()
         return
+      }
+      // Tab: foco para o WhatsApp. Nos formulários de senha, o Tab segue
+      // passando de um campo para o outro.
+      if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        const target = event.target instanceof Element ? event.target : null
+        if (!target?.closest('form, .password-field')) {
+          event.preventDefault()
+          window.bitWhat.focusWhatsApp()
+          return
+        }
       }
       if (event.key === 'F1' || (event.ctrlKey && event.key === '/')) {
         event.preventDefault()

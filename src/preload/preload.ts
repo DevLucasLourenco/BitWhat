@@ -51,6 +51,7 @@ const api: BitWhatApi = {
     return () => ipcRenderer.removeListener(IPC.recentsChanged, listener)
   },
   openRecent: (index: number) => ipcRenderer.send(IPC.openRecent, index),
+  focusWhatsApp: () => ipcRenderer.send(IPC.focusWhatsapp),
   getLockState: () => ipcRenderer.invoke(IPC.getLockState),
   onLockChanged: (callback: (state: LockState) => void) => {
     const listener = (_event: IpcRendererEvent, state: LockState): void => callback(state)
