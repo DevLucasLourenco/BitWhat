@@ -62,6 +62,7 @@ import {
 } from './whatsapp-quick-switch'
 import { createWhatsAppMessageNavScript, WHATSAPP_MESSAGE_NAV_CSS } from './whatsapp-message-nav'
 import { createWhatsAppMenuFitScript } from './whatsapp-menu-fit'
+import { WhatsAppMemoryGuard } from './whatsapp-memory-guard'
 
 const MIN_WIDTH = 360
 const MIN_HEIGHT = 560
@@ -192,6 +193,13 @@ export class WindowManager {
     () => this.whatsappView?.webContents,
     (health) => this.mainWindow?.webContents.send(IPC.healthChanged, health)
   )
+  private readonly memoryGuard = new WhatsAppMemoryGuard({
+    getWebContents: () => this.whatsappView?.webContents,
+    isEnabled: () => this.settingsStore.getPreferences().memoryAutoReload,
+    isLocked: () => this.locked,
+    isWindowFocused: () => Boolean(this.mainWindow?.isFocused()),
+    reload: () => this.reloadWhatsApp()
+  })
   private unresponsiveTimer?: NodeJS.Timeout | undefined
   private loadStartedAt = Date.now()
   // Senha do BitWhat: bloqueado, a view do WhatsApp sai da janela e fica só a
@@ -799,6 +807,7 @@ export class WindowManager {
         this.resizeRafId = undefined
       }
       this.healthMonitor.dispose()
+      this.memoryGuard.dispose()
       if (this.stateProbeTimer) {
         clearInterval(this.stateProbeTimer)
         this.stateProbeTimer = undefined
@@ -905,6 +914,8 @@ export class WindowManager {
 
     webContents.on('did-finish-load', () => {
       this.clearLoadTimeout()
+      this.memoryGuard.pageLoaded()
+      this.memoryGuard.start()
       if (this.status.state === 'ready' || this.status.state === 'waiting-login') {
         this.reloadAttempts = 0
       }

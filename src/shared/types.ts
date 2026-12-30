@@ -78,6 +78,8 @@ export interface AppPreferences {
   typeToSearch: boolean
   // Abrir pelo balão posiciona a janela junto a ele.
   bubbleDock: boolean
+  // Recarrega o WhatsApp sozinho quando ele acumula memória (em momento seguro).
+  memoryAutoReload: boolean
   // Dicas de boas-vindas já vistas.
   onboardingDone: boolean
   // Bloqueio por senha (só vale com senha definida; ver LockState).
@@ -101,6 +103,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   recentChats: true,
   typeToSearch: true,
   bubbleDock: true,
+  memoryAutoReload: true,
   onboardingDone: false,
   lockOnStart: true,
   lockOnIdle: false,

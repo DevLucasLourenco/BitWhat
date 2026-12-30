@@ -11,6 +11,11 @@ import { BubbleManager } from './services/bubble-manager'
 import { TrayManager } from './services/tray-manager'
 import { WindowManager } from './services/window-manager'
 
+// Sem aceleração de hardware: medido no app, o processo de vídeo caiu de
+// ~540 MB para ~25 MB (memória privada, 2 min após abrir), com CPU em repouso
+// subindo de ~0,4% para ~0,9%. Vale só para o BitWhat.
+app.disableHardwareAcceleration()
+
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
 if (!gotSingleInstanceLock) {

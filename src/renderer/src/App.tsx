@@ -538,6 +538,12 @@ export function App(): JSX.Element {
                     onChange={(typeToSearch) => void setPreferences({ typeToSearch })}
                   />
                   <SwitchRow
+                    checked={preferences.memoryAutoReload}
+                    label="Liberar memória sozinho"
+                    title="Recarrega o WhatsApp quando ele acumula memória, só com o BitWhat bloqueado ou sem uso e sem mensagem sendo escrita"
+                    onChange={(memoryAutoReload) => void setPreferences({ memoryAutoReload })}
+                  />
+                  <SwitchRow
                     checked={preferences.startWithWindows}
                     label="Iniciar com Windows"
                     onChange={(startWithWindows) => void setPreferences({ startWithWindows })}

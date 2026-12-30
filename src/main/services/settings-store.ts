@@ -180,6 +180,7 @@ export class SettingsStore {
       'recentChats',
       'typeToSearch',
       'bubbleDock',
+      'memoryAutoReload',
       'onboardingDone',
       'lockOnStart',
       'lockOnIdle',
